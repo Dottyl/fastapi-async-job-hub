@@ -1,0 +1,34 @@
+services:
+  mysql:
+    image: mysql:8.0
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: jobhub
+      MYSQL_USER: jobhub
+      MYSQL_PASSWORD: jobhub_password
+      MYSQL_ROOT_PASSWORD: root_password
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -ujobhub -pjobhub_password --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  api:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      JOBHUB_ENVIRONMENT: production
+      JOBHUB_DATABASE_URL: mysql+aiomysql://jobhub:jobhub_password@mysql:3306/jobhub?charset=utf8mb4
+      JOBHUB_LOG_LEVEL: INFO
+    ports:
+      - "8000:8000"
+
+volumes:
+  mysql_data:

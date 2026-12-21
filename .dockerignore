@@ -1,0 +1,10 @@
+.git
+.github
+.pytest_cache
+.ruff_cache
+__pycache__
+*.pyc
+*.db
+.env
+tests
+README.md
